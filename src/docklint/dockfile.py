@@ -304,14 +304,27 @@ def parse_dockerfile(text: str, path: str = "Dockerfile") -> Dockerfile:
                 dash, word = m.group(1) == "-", m.group(3)
                 body: list[str] = []
                 body_start = i + 1
+                closed = False
                 while i < len(lines):
                     candidate = lines[i]
                     if candidate.strip() == word or (dash and candidate.strip().lstrip("\t") == word):
+                        closed = True
                         break
                     body.append(candidate)
                     i += 1
                 body_end = i
-                i += 1  # step over the delimiter
+                if closed:
+                    i += 1  # step over the delimiter
+                else:
+                    # An unclosed heredoc is not "the rest of the file is its
+                    # body": it is a broken Dockerfile. Left silent, every
+                    # instruction after `<<EOF` vanished from the audit -- a
+                    # whole file of clean bill of health for a file that does
+                    # not build.
+                    df.errors.append(
+                        f"line {instr.line}: heredoc <<{word} is never closed; "
+                        "the rest of the file was consumed as its body"
+                    )
                 instr.heredocs.append(
                     Heredoc(word=word, body="\n".join(body), start_line=body_start, end_line=body_end)
                 )

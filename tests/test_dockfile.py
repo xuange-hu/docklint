@@ -175,3 +175,13 @@ def test_crlf_input_is_normalised():
     df = parse_dockerfile("FROM alpine:3.19\r\nRUN echo hi\r\n")
     assert df.stages[0].image == "alpine:3.19"
     assert df.stages[0].instructions[0].args == "echo hi"
+
+
+def test_unclosed_heredoc_is_reported_not_silently_swallowed():
+    """Without an error, everything after `<<EOF` vanished: the file looked
+    clean while none of its later instructions were audited at all."""
+    text = "FROM alpine:3.19\nRUN <<EOF\necho still going\nUSER root\n"
+    df = parse_dockerfile(text)
+    assert any("never closed" in e for e in df.errors)
+    assert any(i.name == "RUN" for i in df.stages[0].instructions)
+    assert not any(i.name == "USER" for i in df.stages[0].instructions)
