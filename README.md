@@ -1,5 +1,11 @@
 # docklint
 
+> **Fleet note:** this auditor is vendored into [seclint](https://github.com/xuange-hu/seclint) —
+> one command that dispatches every auditor in the fleet by filename, merges their SARIF into a
+> single report, and marks the lines where independent engines agree. This repo stays the source
+> of truth for its own rules.
+
+
 [![CI](https://github.com/xuange-hu/docklint/actions/workflows/ci.yml/badge.svg)](https://github.com/xuange-hu/docklint/actions/workflows/ci.yml)
 [![tests](https://img.shields.io/badge/tests-201%20passing-brightgreen)](https://github.com/xuange-hu/docklint/tree/main/tests)
 [![python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue)](https://github.com/xuange-hu/docklint/blob/main/pyproject.toml)
