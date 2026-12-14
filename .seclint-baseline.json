@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "accepted": [
+    {
+      "fingerprint": "a1cedeadb4b41dbc",
+      "rule": "LYR605",
+      "uri": "Dockerfile",
+      "level": "note",
+      "message": "no labels, so the image carries no provenance."
+    },
+    {
+      "fingerprint": "5c3fac62d72dd88b",
+      "rule": "generic-password-assignment",
+      "uri": "README_CN.md",
+      "level": "note",
+      "message": "Generic password assignment (confidence=likely, entropy=3.02, masked=...`******er); bucket:docs"
+    },
+    {
+      "fingerprint": "7891c710a5ec2884",
+      "rule": "db-password-assignment",
+      "uri": "src/docklint/demo.py",
+      "level": "error",
+      "message": "Database password assignment (confidence=likely, entropy=3.42, masked=s3cr******ue)"
+    },
+    {
+      "fingerprint": "aac79df9b21b7d16",
+      "rule": "db-password-assignment",
+      "uri": "tests/test_rules_compose.py",
+      "level": "note",
+      "message": "Database password assignment (confidence=likely, entropy=2.75, masked=s3cr**\\n); bucket:test"
+    },
+    {
+      "fingerprint": "4229308e838c001e",
+      "rule": "db-password-assignment",
+      "uri": "tests/test_rules_compose.py",
+      "level": "note",
+      "message": "Database password assignment (confidence=likely, entropy=3.46, masked=./se************\\n); bucket:test"
+    },
+    {
+      "fingerprint": "1ddd0c63fa80b372",
+      "rule": "db-password-assignment",
+      "uri": "tests/test_rules_dockerfile.py",
+      "level": "note",
+      "message": "Database password assignment (confidence=likely, entropy=2.81, masked=*******); bucket:test"
+    }
+  ]
+}

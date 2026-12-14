@@ -127,3 +127,16 @@ jobs:
         run: python -m pytest -q
       - name: And the CLI still works from src
         run: python -c "import sys; sys.path.insert(0, 'src'); import docklint.cli as c; print('cli ok')"
+
+  fleet:
+    # Dogfood: the whole fleet, on this repository, gated on a committed baseline.
+    # The fixtures are meant to be broken; anything new is not.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install "git+https://github.com/xuange-hu/seclint@v1"
+      - name: Every engine, on this repo
+        run: seclint scan . --baseline .seclint-baseline.json --fail-on error
