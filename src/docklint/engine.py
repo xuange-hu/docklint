@@ -83,7 +83,7 @@ def discover(path: Path | str) -> Discovery:
             lower = filename.lower()
             if _is_dockerfile(filename):
                 disc.dockerfiles.append(full)
-            elif lower in COMPOSE_FILENAMES:
+            elif _is_compose(filename):
                 disc.composes.append(full)
     return disc
 
