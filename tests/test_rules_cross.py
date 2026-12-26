@@ -157,6 +157,15 @@ def test_drx006_quiet_when_the_image_runs_as_root_anyway(project):
     assert "DRX006" not in _rules(root)
 
 
+def test_drx006_unquoted_zero_and_user_group_forms_are_root(project):
+    # `user: 0` is the YAML int 0 (falsy, so `or ""` used to hide it) and
+    # `root:root` is root with its group.
+    for spec in ("0", '"root:root"'):
+        compose = COMPOSE.replace('user: "10001"', f"user: {spec}")
+        root = project(dockerfile=DF, compose=compose, ignore=".git\n", extra=EXTRA)
+        assert "DRX006" in _rules(root), spec
+
+
 def test_cross_findings_carry_both_coordinates(project):
     df = DF.replace("COPY app.py /app/app.py", "COPY id_rsa /app/id_rsa")
     compose = COMPOSE.replace(

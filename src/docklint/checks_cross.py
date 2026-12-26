@@ -211,6 +211,13 @@ def _check_port_collisions(cdoc: ComposeDoc, siblings: list[ComposeDoc]) -> list
     return out
 
 
+def _is_root_user(value: object) -> bool:
+    """True for `root`, `0`, `root:root`, `0:0` and unquoted YAML `user: 0`."""
+    if value is None:
+        return False
+    return str(value).strip().lower().split(":", 1)[0] in ("root", "0")
+
+
 def _check_user_override(cdoc: ComposeDoc, docs: list[DockerfileDoc]) -> list[Finding]:
     """DRX006 — compose sets user: root over an image that dropped privileges."""
     out: list[Finding] = []
@@ -219,8 +226,8 @@ def _check_user_override(cdoc: ComposeDoc, docs: list[DockerfileDoc]) -> list[Fi
         svc = compose.service(name)
         if svc is None:
             continue
-        value = str(svc.get("user") or "").strip().lower()
-        if value not in ("root", "0", "0:0"):
+        # `svc.get("user") or ""` hid the YAML int 0 (unquoted `user: 0`).
+        if not _is_root_user(svc.get("user")):
             continue
         doc = _resolve_dockerfile(cdoc, docs, name)
         if doc is None:
@@ -231,8 +238,7 @@ def _check_user_override(cdoc: ComposeDoc, docs: list[DockerfileDoc]) -> list[Fi
         users = [i for i in final.instructions if i.name == "USER"]
         if not users:
             continue
-        last = users[-1].args.strip().lower()
-        if last in ("root", "0", "0:0"):
+        if _is_root_user(users[-1].args.strip()):
             continue
         out.append(
             _f(
