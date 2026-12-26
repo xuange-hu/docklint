@@ -51,6 +51,17 @@ def test_drl003_explicit_root_user(hits):
     assert "DRL003" in hits(dockerfile=_with("USER root", "USER 10001"))
 
 
+def test_drl003_root_followed_by_drop_is_clean(hits):
+    # `USER root` for the install, then `USER node`: the final USER is unprivileged.
+    text = 'FROM node:20-slim\nUSER root\nUSER node\nCMD ["node", "server.js"]\n'
+    assert "DRL003" not in hits(dockerfile=text)
+
+
+def test_drl003_root_as_the_last_user_still_fires(hits):
+    text = 'FROM node:20-slim\nUSER node\nUSER root\nCMD ["node", "server.js"]\n'
+    assert "DRL003" in hits(dockerfile=text)
+
+
 def test_drl004_add_without_url(hits):
     assert "DRL004" in hits(dockerfile=_with("ADD pkg.tar.gz /opt/"))
 

@@ -82,21 +82,6 @@ def _check_instruction(
     out: list[Finding] = []
     name = instr.name
 
-    if name == "USER":
-        final = df.final_stage()
-        # A builder stage that runs as root is normal — `apt-get install` needs
-        # it. Only the runtime stage's USER decides what the deployed container
-        # gets, so flagging the builder would be noise that teaches users to
-        # ignore the rule.
-        if final is not None and stage == final.label:
-            value = instr.args.strip().lower()
-            if value in _PRIVILEGED_USER:
-                out.append(
-                    _finding(
-                        "DRL003", df, instr.line, f"final USER is `{instr.args.strip()}`", stage
-                    )
-                )
-
     if name in ("COPY", "ADD"):
         out.extend(_check_copy(df, instr, stage, context))
 
@@ -329,6 +314,18 @@ def _check_final_stage(df: Dockerfile) -> list[Finding]:
                 df,
                 final.line,
                 f"stage `{final.label}` never declares USER, so the entrypoint runs as uid 0",
+                stage=final.label,
+            )
+        )
+    elif users[-1].args.strip().lower() in _PRIVILEGED_USER:
+        # Only the *last* USER in the runtime stage decides what runs: `USER root`
+        # followed by `USER 10001` is the normal install-then-drop pattern.
+        out.append(
+            _finding(
+                "DRL003",
+                df,
+                users[-1].line,
+                f"final USER is `{users[-1].args.strip()}`",
                 stage=final.label,
             )
         )
