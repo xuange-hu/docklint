@@ -175,3 +175,35 @@ def test_indentless_sequence_does_not_swallow_a_sibling_service():
     compose = parse_compose(text)
     assert compose.service_names() == ["a", "b"]
     assert compose.service("a").get("expose") == [80]
+
+
+def test_flow_brackets_inside_quotes_do_not_swallow_later_keys():
+    # Naive bracket counting saw `[` inside the quoted command as unbalanced and
+    # consumed every following line, losing `ports:`.
+    text = (
+        "services:\n"
+        "  web:\n"
+        "    image: nginx:1.25\n"
+        '    command: ["sh", "-c", "echo \'[\'"]\n'
+        "    ports:\n"
+        '      - "8080:80"\n'
+    )
+    compose = parse_compose(text)
+    assert compose.service("web").get("command") == ["sh", "-c", "echo '['"]
+    ports = compose.ports("web")
+    assert len(ports) == 1 and ports[0].published == "8080"
+
+
+def test_escaped_quote_and_apostrophe_do_not_confuse_comment_stripping():
+    text = (
+        "services:\n"
+        "  app:\n"
+        '    command: "echo \\" # hi"\n'
+        "    image: nginx:1.25\n"
+    )
+    compose = parse_compose(text)
+    svc = compose.service("app")
+    assert svc.get("command") == 'echo " # hi'
+    assert svc.get("image") == "nginx:1.25"
+    plain = parse_compose("services:\n  app:\n    command: echo it's # note\n")
+    assert plain.service("app").get("command") == "echo it's"
